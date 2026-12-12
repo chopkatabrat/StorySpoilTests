@@ -1,0 +1,31 @@
+name: Story Spoil API Tests
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    env:
+      STORY_USERNAME: ${{ secrets.STORY_USERNAME }}
+      STORY_PASSWORD: ${{ secrets.STORY_PASSWORD }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Restore NuGet packages
+        run: dotnet restore StorySpoilTests.sln
+
+      - name: Build solution
+        run: dotnet build StorySpoilTests.sln --configuration Release --no-restore
+
+      - name: Run NUnit API tests
+        run: dotnet test StorySpoilTests.sln --configuration Release --no-build --logger "console;verbosity=normal"
